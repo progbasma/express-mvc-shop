@@ -1,0 +1,30 @@
+const jwt = require('jsonwebtoken');
+const User = require('../models/userModel');
+
+exports.protect = async (req, res, next) => {
+
+  const token1 = req.headers.authorization;
+  console.log(token1);
+
+  const token = req.headers.authorization?.split(' ')[1];
+  if (!token) return res.status(401).json({ message: 'Not authorized, no token' });
+
+  try {
+    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'secret123');
+    //check if token expired
+    if (decoded.exp < Date.now() / 1000) {
+     
+      return res.status(401).json({ message: 'Token expired' });
+
+    }
+    req.user = await User.findById(decoded.id).select('-password');
+    next();
+  } catch (err) {
+    res.status(401).json({ message: 'Token failed' });
+  }
+};
+
+exports.admin = (req, res, next) => {
+  if (req.user && req.user.role === 'admin') next();
+  else res.status(403).json({ message: 'Admin access only' });
+};
