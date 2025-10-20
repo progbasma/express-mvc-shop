@@ -11,12 +11,12 @@ exports.protect = async (req, res, next) => {
 
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET || 'secret123');
-    //check if token expired
-    if (decoded.exp < Date.now() / 1000) {
+    // //check if token expired
+    // if (decoded.exp < Date.now() / 1000) {
      
-      return res.status(401).json({ message: 'Token expired' });
+    //   return res.status(401).json({ message: 'Token expired' });
 
-    }
+    // }
     req.user = await User.findById(decoded.id).select('-password');
     next();
   } catch (err) {
